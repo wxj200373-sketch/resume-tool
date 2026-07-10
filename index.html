@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>简历定制工具 — MVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Lora:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf9f5;       /* light */
+    --fg:#141413;       /* dark */
+    --muted:#8c8a80;
+    --line:#e8e6dc;     /* light gray */
+    --mid-gray:#b0aea5;
+    --sky:#5ec8f0;       /* 天蓝色 — 图标/强调色 */
+    --sky-soft:#e8f6fd;
+    --orange:#d97757;   /* primary brand accent */
+    --green:#788c5d;
+    --danger:#c1503a;
+    --success:#5c7a46;
+    --mono:'JetBrains Mono', monospace;
+    --display:'Poppins', sans-serif;
+    --body:'Lora', Georgia, serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--fg);
+    font-family:var(--body);
+    line-height:1.6;
+  }
+  .wrap{max-width:1040px;margin:0 auto;padding:48px 24px 120px;}
+
+  /* ---------- Header / hero ---------- */
+  .hero{
+    position:relative;
+    padding:40px 0 36px;
+    border-bottom:2px solid var(--line);
+    margin-bottom:40px;
+  }
+  .logo-mark{
+    position:absolute;
+    top:36px; right:12px;
+    width:78px; height:78px;
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--sky);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:clamp(30px,4.6vw,46px);
+    line-height:1.15;
+    margin:0 0 14px;
+    letter-spacing:-0.01em;
+  }
+  .hero p{
+    max-width:560px;
+    color:var(--muted);
+    font-size:15px;
+    margin:0;
+  }
+
+  /* ---------- Sections ---------- */
+  section.block{margin-bottom:56px;}
+  .block-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .block-num{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--sky);
+  }
+  .block-title{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:19px;
+    margin:0;
+    color:var(--fg);
+  }
+  .hint{
+    font-size:13px;
+    color:var(--muted);
+    margin:-8px 0 16px;
+  }
+
+  textarea, input[type=text], input[type=date], select{
+    width:100%;
+    font-family:var(--body);
+    font-size:14px;
+    color:var(--fg);
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:12px 14px;
+    outline:none;
+  }
+  textarea{resize:vertical;min-height:120px;}
+  textarea:focus, input:focus, select:focus{border-color:var(--sky);}
+
+  label{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    margin-bottom:6px;
+    color:var(--fg);
+  }
+
+  .field{margin-bottom:18px;}
+
+  /* ---------- Buttons ---------- */
+  button{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:13.5px;
+    letter-spacing:.01em;
+    cursor:pointer;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+  }
+  .btn-primary{
+    background:var(--fg);
+    color:#fff;
+    padding:13px 26px;
+  }
+  .btn-primary:hover{background:var(--sky);border-color:var(--sky);}
+  .btn-primary:disabled{background:#bbb;border-color:#bbb;cursor:not-allowed;}
+  .btn-ghost{
+    background:#fff;
+    color:var(--fg);
+    padding:10px 18px;
+  }
+  .btn-ghost:hover{border-color:var(--sky);color:var(--sky);}
+  .btn-small{
+    padding:6px 12px;
+    font-size:11px;
+  }
+  .btn-danger-ghost{
+    background:#fff;color:var(--danger);border:2px solid var(--danger);
+    padding:6px 12px;font-size:11px;
+  }
+  .btn-danger-ghost:hover{background:var(--danger);color:#fff;}
+
+  /* ---------- JD cards ---------- */
+  .jd-card{
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:16px;
+  }
+  .jd-card-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--line);
+  }
+  .jd-card-label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .btn-remove{
+    width:28px; height:28px;
+    border-radius:50% !important;
+    border:1.5px solid var(--line) !important;
+    background:#fff;
+    color:var(--muted);
+    font-size:16px;
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    transition:all .15s;
+    cursor:pointer;
+  }
+  .btn-remove:hover{
+    background:var(--danger);
+    border-color:var(--danger) !important;
+    color:#fff;
+  }
+  .jd-card-top{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin-bottom:14px;
+  }
+  .jd-status{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:11px;
+    padding:3px 8px;
+    border:1px solid var(--line);
+    color:var(--muted);
+    margin-top:8px;
+  }
+  .jd-status.done{color:var(--success);border-color:var(--success);}
+  .jd-status.error{color:var(--danger);border-color:var(--danger);}
+  .jd-status.loading{color:var(--sky);border-color:var(--sky);}
+
+  .add-row{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-top:8px;
+  }
+
+  /* ---------- Results ---------- */
+  .result-card{
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+    margin-bottom:20px;
+  }
+  .result-head{
+    background:var(--fg);
+    color:var(--bg);
+    padding:12px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .result-head h3{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:14px;
+    margin:0;
+  }
+  .result-actions{display:flex;gap:8px;}
+  .result-actions button{
+    background:transparent;
+    color:var(--bg);
+    border:1px solid var(--mid-gray);
+    padding:5px 10px;
+    font-size:11px;
+    border-radius:8px;
+  }
+  .result-actions button:hover{background:var(--sky);color:var(--fg);border-color:var(--sky);}
+  .result-body{
+    padding:20px;
+    font-family:var(--mono);
+    font-size:13px;
+    white-space:pre-wrap;
+    max-height:420px;
+    overflow-y:auto;
+    background:var(--bg);
+  }
+
+  /* ---------- Tracking table ---------- */
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  th{
+    text-align:left;
+    font-family:var(--mono);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--muted);
+    border-bottom:1.5px solid var(--line);
+    padding:10px 8px;
+  }
+  td{
+    padding:10px 8px;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle;
+  }
+  tr:hover td{background:var(--sky-soft);}
+  td input, td select{
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:6px 8px;
+    font-size:12px;
+  }
+  .status-pill{
+    font-family:var(--mono);
+    font-size:11px;
+    padding:3px 10px;
+    border:1px solid;
+    display:inline-block;
+  }
+  .empty-state{
+    text-align:center;
+    padding:40px 20px;
+    color:var(--muted);
+    font-size:13px;
+    border:2px dashed var(--line);
+  }
+
+  .footer-note{
+    font-size:12px;
+    color:var(--muted);
+    margin-top:8px;
+  }
+  /* ---------- 拖拽上传区 ---------- */
+  .drop-zone{
+    border:2px dashed var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:all .2s;
+    margin-bottom:12px;
+    background:#fff;
+  }
+  .drop-zone:hover, .drop-zone.dragover{
+    border-color:var(--sky);
+    background:var(--sky-soft);
+  }
+  .drop-zone p{
+    margin:0;
+    font-size:13px;
+    color:var(--muted);
+    line-height:1.5;
+  }
+  .drop-zone .dz-icon{
+    font-size:22px;
+    margin-bottom:6px;
+    display:block;
+  }
+  .drop-zone .dz-tag{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:10px;
+    padding:2px 7px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    color:var(--muted);
+    margin:4px 2px 0;
+  }
+  .dz-extracting{
+    border-color:var(--sky) !important;
+    background:var(--sky-soft) !important;
+  }
+  .dz-done{
+    border-color:var(--success) !important;
+    background:#f0faf4 !important;
+  }
+  .dz-error{
+    border-color:var(--danger) !important;
+    background:#fff5f5 !important;
+  }
+  .dz-status{
+    font-size:12px;
+    margin-top:6px;
+    font-family:var(--mono);
+  }
+
+  /* ---------- 分割线 ---------- */
+  .or-divider{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:12px;
+    color:var(--muted);
+    margin:10px 0;
+  }
+  .or-divider::before, .or-divider::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  /* ---------- 核心能力标签 ---------- */
+  .competency-section{
+    background:var(--sky-soft);
+    border-left:3px solid var(--sky);
+    padding:12px 16px;
+    margin-bottom:12px;
+    border-radius:0 8px 8px 0;
+    font-size:13px;
+    line-height:1.7;
+  }
+  .competency-section strong{
+    font-family:var(--display);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--sky);
+    display:block;
+    margin-bottom:6px;
+  }
+
+  /* ---------- 模板上传区 ---------- */
+  .template-hint{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="logo-mark">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- 左侧简历（深浅两层，扇开） -->
+        <g transform="translate(22,43) rotate(-28)">
+          <rect x="-8" y="-12" width="17" height="22" rx="3" fill="#a8ddf0"/>
+        </g>
+        <g transform="translate(18,37) rotate(-10)">
+          <rect x="-8" y="-12" width="17" height="22" rx="3" fill="#5ec8f0"/>
+          <circle cx="-2" cy="-7" r="2.8" fill="#fff" opacity=".85"/>
+          <rect x="-6" y="-1" width="11" height="2" rx="1" fill="#fff" opacity=".7"/>
+          <rect x="-6" y="3" width="7" height="2" rx="1" fill="#fff" opacity=".7"/>
+        </g>
+
+        <!-- 右侧简历 -->
+        <g transform="translate(78,43) rotate(28)">
+          <rect x="-9" y="-12" width="17" height="22" rx="3" fill="#a8ddf0"/>
+        </g>
+        <g transform="translate(82,37) rotate(10)">
+          <rect x="-9" y="-12" width="17" height="22" rx="3" fill="#5ec8f0"/>
+          <circle cx="-3" cy="-7" r="2.8" fill="#fff" opacity=".85"/>
+          <rect x="-7" y="-1" width="11" height="2" rx="1" fill="#fff" opacity=".7"/>
+          <rect x="-7" y="3" width="7" height="2" rx="1" fill="#fff" opacity=".7"/>
+        </g>
+
+        <!-- 人物：头（微偏右，更活泼） -->
+        <circle cx="52" cy="19" r="9.5" fill="#d97757"/>
+
+        <!-- 躯干（流线型） -->
+        <ellipse cx="51" cy="45" rx="7" ry="11" fill="#d97757"/>
+
+        <!-- 左臂（上扬曲线） -->
+        <path d="M45 38 C36 32 26 34 20 42" stroke="#d97757" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+
+        <!-- 右臂 -->
+        <path d="M57 38 C66 32 76 34 80 42" stroke="#d97757" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+
+        <!-- 左腿（微叉） -->
+        <path d="M47 56 C44 68 42 76 40 85" stroke="#d97757" stroke-width="7" stroke-linecap="round" fill="none"/>
+
+        <!-- 右腿 -->
+        <path d="M55 56 C58 68 61 76 63 84" stroke="#d97757" stroke-width="7" stroke-linecap="round" fill="none"/>
+
+      </svg>
+    </div>
+    <p class="eyebrow">Job Application Toolkit</p>
+    <h1>简历定制工具</h1>
+    <p>输入一次你的经历背景，批量粘贴多个岗位 JD，一键生成针对每个岗位定制的简历，并追踪投递进度。</p>
+  </div>
+
+  <!-- 1. 个人经历 -->
+  <section class="block">
+    <div class="block-head">
+      <span class="block-num">01</span>
+      <h2 class="block-title">我的简历</h2>
+    </div>
+    <p class="hint">拖入你的简历文件（支持图片 / txt），或直接粘贴文字。这部分只需要填一次，后面所有岗位共用。</p>
+
+    <div class="drop-zone" id="expDropZone">
+      <span class="dz-icon">📄</span>
+      <p>拖入简历文件，自动提取经历内容</p>
+      <span class="dz-tag">PNG</span>
+      <span class="dz-tag">JPG</span>
+      <span class="dz-tag">TXT</span>
+      <div class="dz-status" id="expDzStatus"></div>
+    </div>
+
+    <div class="or-divider">或手动粘贴</div>
+
+    <div class="field">
+      <textarea id="experienceInput" placeholder="例如：&#10;2024.07-2024.12 字节跳动 产品经理实习生&#10;- 负责XX功能从0到1设计，推动日活提升15%&#10;- 协调研发/设计完成XX项目排期&#10;&#10;技能：SQL、Figma、用户调研..."></textarea>
+    </div>
+  </section>
+
+  <!-- 2. 批量添加 JD -->
+  <section class="block">
+    <div class="block-head">
+      <span class="block-num">02</span>
+      <h2 class="block-title">目标岗位 JD</h2>
+    </div>
+    <p class="hint">拖入 Boss 直聘截图可自动识别公司/岗位/JD，或手动填写。支持批量添加多个岗位。</p>
+
+    <div id="jdList"></div>
+
+    <div class="add-row">
+      <button class="btn-ghost" onclick="addJobCard()">+ 添加岗位</button>
+      <button class="btn-primary" id="generateBtn" onclick="generateAll()">批量生成定制简历</button>
+    </div>
+  </section>
+
+  <!-- 3. 结果 -->
+  <section class="block">
+    <div class="block-head">
+      <span class="block-num">03</span>
+      <h2 class="block-title">生成结果</h2>
+    </div>
+    <div class="field" style="margin-bottom:8px;">
+      <p class="template-hint">💡 可选：粘贴你喜欢的简历模板，AI 会参考其结构和风格来生成内容</p>
+      <textarea id="templateInput" placeholder="把你喜欢的简历模板粘贴在这里（可选，留空也没关系）..." style="min-height:70px;"></textarea>
+    </div>
+    <div id="resultsArea">
+      <div class="empty-state">还没有生成结果，填好上方信息后点击「批量生成定制简历」</div>
+    </div>
+  </section>
+
+  <!-- 4. 投递追踪 -->
+  <section class="block">
+    <div class="block-head">
+      <span class="block-num">04</span>
+      <h2 class="block-title">投递进度追踪</h2>
+    </div>
+    <p class="hint">生成简历后会自动加入下表，你也可以手动修改投递状态和日期。</p>
+    <table>
+      <thead>
+        <tr>
+          <th>公司</th>
+          <th>岗位</th>
+          <th>公司类型</th>
+          <th>意向度</th>
+          <th>状态</th>
+          <th>投递日期</th>
+          <th>备注</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="trackingBody"></tbody>
+    </table>
+    <div id="trackingEmpty" class="empty-state" style="margin-top:12px;">暂无投递记录</div>
+  </section>
+
+  <p class="footer-note">提示：这是浏览器内的临时数据，刷新页面后会清空，正式使用前记得把生成的简历复制保存好。</p>
+
+</div>
+
+<script>
+let jobs = [];
+let jobIdCounter = 0;
+
+// ─── 数据操作 ───────────────────────────────────────────────
+function addJobCard(prefill){
+  const id = 'job_' + (jobIdCounter++);
+  jobs.push({
+    id,
+    company: prefill?.company || '',
+    title: prefill?.title || '',
+    jd: prefill?.jd || '',
+    status: 'idle',
+    resume: '',
+    error: '',
+    applyDate: '',
+    note: '',
+    applyStatus: '未投递',
+    companyType: '',
+    priority: ''
+  });
+  renderJobs();
+  renderTracking();
+}
+
+function removeJob(id){
+  jobs = jobs.filter(j => j.id !== id);
+  renderJobs();
+  renderTracking();
+}
+
+function updateJob(id, field, value){
+  const job = jobs.find(j => j.id === id);
+  if(job) job[field] = value;
+  if(['company','title','companyType','priority'].includes(field)) renderTracking();
+}
+
+// ─── 文件转 base64 ────────────────────────────────────────────
+function fileToBase64(file){
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = () => res(reader.result.split(',')[1]);
+    reader.onerror = () => rej(new Error('文件读取失败'));
+    reader.readAsDataURL(file);
+  });
+}
+
+// ─── 01 经历背景：拖拽上传 ────────────────────────────────────
+function initExpDropZone(){
+  const zone = document.getElementById('expDropZone');
+  const status = document.getElementById('expDzStatus');
+  if(!zone) return;
+
+  zone.addEventListener('click', () => {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*,.txt';
+    inp.onchange = e => e.target.files[0] && handleExpFile(e.target.files[0], zone, status);
+    inp.click();
+  });
+
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if(file) handleExpFile(file, zone, status);
+  });
+}
+
+async function handleExpFile(file, zone, status){
+  const isTxt = file.type === 'text/plain' || file.name.endsWith('.txt');
+  const isImg = file.type.startsWith('image/');
+  if(!isTxt && !isImg){
+    setZoneState(zone, status, 'error', '仅支持图片或 .txt 文件');
+    return;
+  }
+
+  setZoneState(zone, status, 'extracting', '识别中…');
+
+  try{
+    if(isTxt){
+      // txt 直接读取
+      const text = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+        r.readAsText(file, 'utf-8');
+      });
+      document.getElementById('experienceInput').value = text;
+      setZoneState(zone, status, 'done', `✓ 已导入 ${file.name}`);
+    } else {
+      // 图片 → 后端 extract
+      const b64 = await fileToBase64(file);
+      const res = await fetch('/api/extract', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ mode: 'experience', fileType: file.type, fileBase64: b64 })
+      });
+      const data = await res.json();
+      if(!res.ok) throw new Error(data.error || '识别失败');
+      document.getElementById('experienceInput').value = data.text || '';
+      setZoneState(zone, status, 'done', `✓ 已识别 ${file.name}`);
+    }
+  } catch(e){
+    setZoneState(zone, status, 'error', '✕ ' + (e.message || '识别失败'));
+  }
+}
+
+// ─── 02 JD：拖拽识别 ─────────────────────────────────────────
+function initJdDropZone(jobId){
+  const zone = document.getElementById('jdDrop_' + jobId);
+  const status = document.getElementById('jdDropStatus_' + jobId);
+  if(!zone) return;
+
+  zone.addEventListener('click', () => {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*,.txt';
+    inp.onchange = e => e.target.files[0] && handleJdFile(jobId, e.target.files[0], zone, status);
+    inp.click();
+  });
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if(file) handleJdFile(jobId, file, zone, status);
+  });
+}
+
+async function handleJdFile(jobId, file, zone, status){
+  const isTxt = file.type === 'text/plain' || file.name.endsWith('.txt');
+  const isImg = file.type.startsWith('image/');
+  if(!isTxt && !isImg){
+    setZoneState(zone, status, 'error', '仅支持图片或 .txt 文件');
+    return;
+  }
+
+  setZoneState(zone, status, 'extracting', '🔍 识别中，请稍候…');
+
+  try{
+    let company = '', title = '', jd = '';
+
+    if(isTxt){
+      const text = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+        r.readAsText(file, 'utf-8');
+      });
+      // txt 直接填入 JD 框
+      jd = text;
+    } else {
+      const b64 = await fileToBase64(file);
+      const res = await fetch('/api/extract', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ mode: 'jd', fileType: file.type, fileBase64: b64 })
+      });
+      const data = await res.json();
+      if(!res.ok) throw new Error(data.error || '识别失败');
+      company = data.company || '';
+      title = data.title || '';
+      jd = data.jd || '';
+    }
+
+    // 更新 job 数据
+    const job = jobs.find(j => j.id === jobId);
+    if(job){
+      if(company) job.company = company;
+      if(title) job.title = title;
+      job.jd = jd;
+    }
+
+    setZoneState(zone, status, 'done', '✓ 识别完成，已自动填入');
+    // 重新渲染卡片以更新 input 值
+    renderJobs();
+    renderTracking();
+  } catch(e){
+    setZoneState(zone, status, 'error', '✕ ' + (e.message || '识别失败'));
+  }
+}
+
+function setZoneState(zone, status, state, msg){
+  zone.classList.remove('dz-extracting','dz-done','dz-error');
+  if(state === 'extracting') zone.classList.add('dz-extracting');
+  if(state === 'done') zone.classList.add('dz-done');
+  if(state === 'error') zone.classList.add('dz-error');
+  if(status) status.textContent = msg;
+}
+
+// ─── 渲染 JD 卡片 ─────────────────────────────────────────────
+function renderJobs(){
+  const container = document.getElementById('jdList');
+  if(jobs.length === 0){
+    container.innerHTML = '<div class="empty-state">点击下方「+ 添加岗位」开始，或拖入 Boss 截图自动识别</div>';
+    return;
+  }
+  container.innerHTML = jobs.map((job, idx) => `
+    <div class="jd-card">
+      <div class="jd-card-head">
+        <span class="jd-card-label">岗位 ${String(idx + 1).padStart(2,'0')}</span>
+        <button class="btn-remove" onclick="removeJob('${job.id}')" title="删除此岗位">×</button>
+      </div>
+
+      <div class="drop-zone" id="jdDrop_${job.id}" style="margin-bottom:14px;">
+        <span class="dz-icon" style="font-size:18px;">🖼️</span>
+        <p style="font-size:12px;">拖入 Boss 截图，自动识别公司 / 岗位 / JD</p>
+        <span class="dz-tag">PNG</span><span class="dz-tag">JPG</span><span class="dz-tag">TXT</span>
+        <div class="dz-status" id="jdDropStatus_${job.id}"></div>
+      </div>
+
+      <div class="or-divider">或手动填写</div>
+
+      <div class="jd-card-top">
+        <div class="field" style="margin-bottom:0;">
+          <label>公司</label>
+          <input type="text" value="${escapeAttr(job.company)}" placeholder="例如：字节跳动"
+            oninput="updateJob('${job.id}','company',this.value)">
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>岗位名称</label>
+          <input type="text" value="${escapeAttr(job.title)}" placeholder="例如：产品经理"
+            oninput="updateJob('${job.id}','title',this.value)">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:8px;margin-top:14px;">
+        <label>JD 原文</label>
+        <textarea placeholder="粘贴完整的职位描述（JD）..." style="min-height:90px;"
+          oninput="updateJob('${job.id}','jd',this.value)">${escapeHtml(job.jd)}</textarea>
+      </div>
+      ${renderJobStatus(job)}
+    </div>
+  `).join('');
+
+  // 为每个卡片初始化拖拽区
+  jobs.forEach(job => initJdDropZone(job.id));
+}
+
+function renderJobStatus(job){
+  if(job.status === 'loading') return '<span class="jd-status loading">⏳ 生成中…</span>';
+  if(job.status === 'done') return '<span class="jd-status done">✓ 已生成，见下方结果区</span>';
+  if(job.status === 'error') return `<span class="jd-status error">✕ 生成失败：${escapeHtml(job.error)}</span>`;
+  return '';
+}
+
+// ─── 批量生成 ─────────────────────────────────────────────────
+async function generateAll(){
+  const experience = document.getElementById('experienceInput').value.trim();
+  if(!experience){
+    alert('请先填写你的经历背景（第一步）');
+    return;
+  }
+  const validJobs = jobs.filter(j => j.jd.trim());
+  if(validJobs.length === 0){
+    alert('请至少添加一个岗位并填写 JD 原文');
+    return;
+  }
+
+  const template = document.getElementById('templateInput')?.value.trim() || '';
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.textContent = '生成中…';
+
+  for(const job of validJobs){
+    job.status = 'loading';
+    renderJobs();
+    try{
+      const resume = await generateResume(experience, job, template);
+      job.resume = resume;
+      job.status = 'done';
+    }catch(e){
+      job.status = 'error';
+      job.error = e.message || '未知错误';
+    }
+    renderJobs();
+    renderResults();
+    renderTracking();
+  }
+
+  btn.disabled = false;
+  btn.textContent = '批量生成定制简历';
+}
+
+async function generateResume(experience, job, template){
+  const response = await fetch('/api/generate', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      experience,
+      job: { company: job.company, title: job.title, jd: job.jd },
+      template
+    })
+  });
+  const data = await response.json();
+  if(!response.ok) throw new Error(data.error || ('请求失败 ' + response.status));
+  if(!data.resume) throw new Error('未返回有效内容');
+  return data.resume;
+}
+
+// ─── 渲染结果（拆分核心能力 + 简历正文） ─────────────────────
+function renderResults(){
+  const doneJobs = jobs.filter(j => j.status === 'done');
+  const area = document.getElementById('resultsArea');
+  if(doneJobs.length === 0){
+    area.innerHTML = '<div class="empty-state">还没有生成结果，填好上方信息后点击「批量生成定制简历」</div>';
+    return;
+  }
+  area.innerHTML = doneJobs.map(job => {
+    // 按 "---" 分割核心能力 和 简历正文
+    const parts = job.resume.split(/\n?---\n?/);
+    const competency = parts.length > 1 ? parts[0].trim() : '';
+    const resumeBody = parts.length > 1 ? parts.slice(1).join('\n---\n').trim() : job.resume.trim();
+
+    const competencyHtml = competency
+      ? `<div class="competency-section"><strong>⚡ 岗位核心能力</strong>${escapeHtml(competency)}</div>`
+      : '';
+
+    return `
+    <div class="result-card">
+      <div class="result-head">
+        <h3>${escapeHtml(job.company || '未命名公司')} — ${escapeHtml(job.title || '未命名岗位')}</h3>
+        <div class="result-actions">
+          <button onclick="copyResume('${job.id}')">复制</button>
+          <button onclick="downloadResume('${job.id}')">下载 .txt</button>
+        </div>
+      </div>
+      ${competencyHtml}
+      <div class="result-body">${escapeHtml(resumeBody)}</div>
+    </div>`;
+  }).join('');
+}
+
+function copyResume(id){
+  const job = jobs.find(j => j.id === id);
+  if(!job) return;
+  navigator.clipboard.writeText(job.resume).then(() => alert('已复制到剪贴板'));
+}
+
+function downloadResume(id){
+  const job = jobs.find(j => j.id === id);
+  if(!job) return;
+  const blob = new Blob([job.resume], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${job.company||'简历'}_${job.title||''}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── 渲染追踪表（新增公司类型、意向度字段） ────────────────────
+function renderTracking(){
+  const tbody = document.getElementById('trackingBody');
+  const emptyState = document.getElementById('trackingEmpty');
+  const trackable = jobs.filter(j => j.jd.trim());
+
+  if(trackable.length === 0){
+    tbody.innerHTML = '';
+    if(emptyState) emptyState.style.display = 'block';
+    return;
+  }
+  if(emptyState) emptyState.style.display = 'none';
+
+  const companyTypes = ['','互联网','金融','消费品','教育','医疗','制造','咨询','其他'];
+  const priorities = ['','🔥 强烈投','⭐ 一般','💤 备选'];
+  const statuses = ['未投递','已投递','简历筛选中','已约面试','已拒','已发 offer'];
+
+  tbody.innerHTML = trackable.map(job => `
+    <tr>
+      <td>${escapeHtml(job.company || '—')}</td>
+      <td>${escapeHtml(job.title || '—')}</td>
+      <td>
+        <select onchange="updateJob('${job.id}','companyType',this.value)">
+          ${companyTypes.map(t => `<option value="${t}" ${job.companyType===t?'selected':''}>${t||'选择类型'}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <select onchange="updateJob('${job.id}','priority',this.value)">
+          ${priorities.map(p => `<option value="${p}" ${job.priority===p?'selected':''}>${p||'选择意向'}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <select onchange="updateJob('${job.id}','applyStatus',this.value)">
+          ${statuses.map(s => `<option value="${s}" ${job.applyStatus===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td><input type="date" value="${job.applyDate||''}" onchange="updateJob('${job.id}','applyDate',this.value)"></td>
+      <td><input type="text" value="${escapeAttr(job.note||'')}" placeholder="备注" oninput="updateJob('${job.id}','note',this.value)"></td>
+      <td><button class="btn-remove" style="width:24px;height:24px;font-size:14px;" onclick="removeJob('${job.id}')">×</button></td>
+    </tr>
+  `).join('');
+}
+
+// ─── 工具函数 ─────────────────────────────────────────────────
+function escapeHtml(str){
+  if(!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'&#10;');
+}
+function escapeAttr(str){
+  if(!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── 初始化 ───────────────────────────────────────────────────
+addJobCard();
+initExpDropZone();
+</script>
+</body>
+</html>
