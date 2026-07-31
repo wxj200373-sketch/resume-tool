@@ -54,7 +54,6 @@ export async function onRequestPost(context) {
         ]
       }];
     } else {
-      // txt：base64解码后直接放进 prompt
       const textContent = atob(fileBase64);
       messages = [{
         role: 'user',
@@ -81,16 +80,25 @@ export async function onRequestPost(context) {
     }
 
     const data = await response.json();
-    const text = data?.choices?.[0]?.message?.content;
+    const rawText = data?.choices?.[0]?.message?.content;
 
-    // 统一安全处理：确保 text 是字符串
+    // 调试日志
+    console.log('=== 调试信息 ===');
+    console.log('rawText 类型:', typeof rawText);
+    console.log('rawText 内容:', JSON.stringify(rawText));
+
+    // 安全处理：确保 text 是字符串
     let textStr = '';
-    if (text === undefined || text === null) {
+    if (rawText === null || rawText === undefined) {
       textStr = '';
-    } else if (typeof text !== 'string') {
-      textStr = String(text);
+    } else if (typeof rawText === 'string') {
+      textStr = rawText;
     } else {
-      textStr = text;
+      try {
+        textStr = JSON.stringify(rawText);
+      } catch {
+        textStr = String(rawText);
+      }
     }
     textStr = textStr.trim();
 
@@ -100,16 +108,13 @@ export async function onRequestPost(context) {
 
     if (mode === 'jd') {
       try {
-        // 移除 markdown 代码块标记
         const clean = textStr.replace(/```json\s*|```\s*/g, '').trim();
         const parsed = JSON.parse(clean);
         return jsonResponse(parsed);
-      } catch (err) {
-        // JSON 解析失败，返回原始文本
+      } catch {
         return jsonResponse({ company: '', title: '', jd: textStr });
       }
     } else {
-      // 简历模式
       return jsonResponse({ text: textStr });
     }
   } catch (err) {
