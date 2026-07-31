@@ -70,7 +70,7 @@ export async function onRequestPost(context) {
       },
       body: JSON.stringify({
         model: isImage ? 'glm-4v-flash' : 'glm-4-flash',
-        max_tokens: 2000,
+        max_tokens: 1024,
         messages
       })
     });
