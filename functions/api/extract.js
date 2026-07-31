@@ -81,19 +81,36 @@ export async function onRequestPost(context) {
     }
 
     const data = await response.json();
-    const text = data?.choices?.[0]?.message?.content?.trim();
-    if (!text) return jsonResponse({ error: 'API 未返回有效内容' }, 500);
+    const text = data?.choices?.[0]?.message?.content;
+
+    // 统一安全处理：确保 text 是字符串
+    let textStr = '';
+    if (text === undefined || text === null) {
+      textStr = '';
+    } else if (typeof text !== 'string') {
+      textStr = String(text);
+    } else {
+      textStr = text;
+    }
+    textStr = textStr.trim();
+
+    if (!textStr) {
+      return jsonResponse({ error: 'API 未返回有效内容' }, 500);
+    }
 
     if (mode === 'jd') {
       try {
-        const clean = text.replace(/```json|```/g, '').trim();
+        // 移除 markdown 代码块标记
+        const clean = textStr.replace(/```json\s*|```\s*/g, '').trim();
         const parsed = JSON.parse(clean);
         return jsonResponse(parsed);
-      } catch {
-        return jsonResponse({ company: '', title: '', jd: text });
+      } catch (err) {
+        // JSON 解析失败，返回原始文本
+        return jsonResponse({ company: '', title: '', jd: textStr });
       }
     } else {
-      return jsonResponse({ text });
+      // 简历模式
+      return jsonResponse({ text: textStr });
     }
   } catch (err) {
     return jsonResponse({ error: err.message || '服务器内部错误' }, 500);
